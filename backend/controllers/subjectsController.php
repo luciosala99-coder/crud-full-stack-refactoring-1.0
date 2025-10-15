@@ -6,27 +6,10 @@
 *    License     : http://www.gnu.org/licenses/gpl.txt  GNU GPL 3.0
 *    Date        : Mayo 2025
 *    Status      : Prototype
-*    Iteration   : 3.0 ( prototype )
+*    Iteration   : 1.0 ( prototype )
 */
 
 require_once("./repositories/subjects.php");
-
-function handleGet($conn) 
-{
-    $input = json_decode(file_get_contents("php://input"), true);
-
-    if (isset($input['id'])) 
-    {
-        $subject = getSubjectById($conn, $input['id']);
-        echo json_encode($subject);
-    } 
-    else 
-    {
-        $subjects = getAllSubjects($conn);
-        echo json_encode($subjects);
-    }
-}
-
 function handlePost($conn) 
 {
     $input = json_decode(file_get_contents("php://input"), true);
@@ -74,4 +57,36 @@ function handleDelete($conn)
         echo json_encode(["error" => "No se pudo eliminar"]);
     }
 }
+
+function handleGet($conn) 
+{
+    $input = json_decode(file_get_contents("php://input"), true);
+    if (isset($_GET['id'])) 
+    {
+        $subjects = getSubjectById($conn, $_GET['id']);
+        echo json_encode($subjects);
+    } 
+    //2.0
+    else if (isset($_GET['page']) && isset($_GET['limit'])) 
+    {
+        $page = (int)$_GET['page'];
+        $limit = (int)$_GET['limit'];
+        $offset = ($page - 1) * $limit;
+
+        $subjects = getPaginatedSubjects($conn, $limit, $offset);
+        $total = getTotalSubjects($conn);
+
+        echo json_encode([
+            'subjects' => $subjects, // ya es array
+            'total' => $total        // ya es entero
+        ]);
+    }
+    else
+    {
+        $subjects = getAllSubjects($conn); // ya es array
+        echo json_encode($subjects);
+    }
+}
+
+
 ?>
